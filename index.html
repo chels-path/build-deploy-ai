@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineMatch - Movie Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --accent-primary: #6d28d9;
+            --accent-secondary: #8b5cf6;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0c0;
+            --success: #10b981;
+            --error: #ef4444;
+            --gradient: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%);
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Search Section */
+        .search-section {
+            flex: 1;
+            max-width: 500px;
+            display: flex;
+            gap: 10px;
+        }
+
+        #search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid transparent;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        #search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        #search-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            background: var(--gradient);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        #search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(109, 40, 217, 0.4);
+        }
+
+        /* Filters */
+        .filters {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border: 2px solid var(--accent-primary);
+            border-radius: 25px;
+            background: transparent;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--gradient);
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        /* Movie Grid */
+        .movies-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        /* Movie Card */
+        .movie-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            animation: fadeIn 0.5s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 30px rgba(109, 40, 217, 0.3);
+            border-color: var(--accent-primary);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.05);
+        }
+
+        .movie-info {
+            padding: 20px;
+        }
+
+        .movie-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-year {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .movie-type {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--gradient);
+            border-radius: 15px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Favorite Button */
+        .favorite-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 2;
+            backdrop-filter: blur(5px);
+        }
+
+        .favorite-btn.active {
+            color: var(--error);
+            transform: scale(1.1);
+        }
+
+        .favorite-btn:hover {
+            background: rgba(109, 40, 217, 0.9);
+            transform: scale(1.1);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            max-width: 1000px;
+            margin: 50px auto;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--accent-primary);
+        }
+
+        .modal-body {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        .modal-poster {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-info h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .modal-plot {
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-top: 20px;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 50px auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Error Message */
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+
+        /* Favorites Section */
+        .favorites-section {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .favorites-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .search-section {
+                width: 100%;
+            }
+
+            .modal-body {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-poster {
+                max-width: 300px;
+                margin: 0 auto;
+            }
+
+            .movie-poster {
+                height: 300px;
+            }
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 40px 0;
+        }
+
+        .page-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: var(--bg-card);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: var(--gradient);
+            transform: translateY(-2px);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>🎬 CineMatch</h1>
+                <p>Discover your next favorite movie</p>
+            </div>
+            <div class="search-section">
+                <input type="text" id="search-input" placeholder="Search for movies..." value="avengers">
+                <button id="search-btn">Search</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filters -->
+    <div class="filters">
+        <button class="filter-btn active" data-type="all">All</button>
+        <button class="filter-btn" data-type="movie">Movies</button>
+        <button class="filter-btn" data-type="series">Series</button>
+        <button class="filter-btn" data-type="game">Games</button>
+    </div>
+
+    <!-- Favorites Section -->
+    <section class="favorites-section">
+        <h2 class="favorites-title">❤️ Your Favorites</h2>
+        <div class="favorites-grid" id="favorites-grid"></div>
+    </section>
+
+    <!-- Main Movies Grid -->
+    <div class="movies-container" id="movies-container"></div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loading-spinner"></div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination">
+        <button class="page-btn" id="prev-page" disabled>Previous</button>
+        <span id="page-info">Page 1</span>
+        <button class="page-btn" id="next-page">Next</button>
+    </div>
+
+    <!-- Movie Modal -->
+    <div class="modal" id="movie-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body">
+                <img src="" alt="" class="modal-poster" id="modal-poster">
+                <div class="modal-info">
+                    <h2 id="modal-title"></h2>
+                    <div class="modal-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Year</div>
+                            <div class="detail-value" id="modal-year"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Rated</div>
+                            <div class="detail-value" id="modal-rated"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Runtime</div>
+                            <div class="detail-value" id="modal-runtime"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Genre</div>
+                            <div class="detail-value" id="modal-genre"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Director</div>
+                            <div class="detail-value" id="modal-director"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Actors</div>
+                            <div class="detail-value" id="modal-actors"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">IMDB Rating</div>
+                            <div class="detail-value" id="modal-imdb"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Box Office</div>
+                            <div class="detail-value" id="modal-boxoffice"></div>
+                        </div>
+                    </div>
+                    <p class="modal-plot" id="modal-plot"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Movie Explorer Class
+        class MovieExplorer {
+            constructor() {
+                this.apiKey = '6a5933b8'; // Free OMDB API key - get yours at omdbapi.com/apikey.aspx
+                this.currentPage = 1;
+                this.currentSearch = 'avengers';
+                this.currentType = 'all';
+                this.totalResults = 0;
+                this.favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+                
+                // DOM Elements
+                this.moviesContainer = document.getElementById('movies-container');
+                this.favoritesGrid = document.getElementById('favorites-grid');
+                this.searchInput = document.getElementById('search-input');
+                this.searchBtn = document.getElementById('search-btn');
+                this.loadingSpinner = document.getElementById('loading-spinner');
+                this.modal = document.getElementById('movie-modal');
+                this.prevBtn = document.getElementById('prev-page');
+                this.nextBtn = document.getElementById('next-page');
+                this.pageInfo = document.getElementById('page-info');
+                
+                // Modal elements
+                this.modalPoster = document.getElementById('modal-poster');
+                this.modalTitle = document.getElementById('modal-title');
+                this.modalYear = document.getElementById('modal-year');
+                this.modalRated = document.getElementById('modal-rated');
+                this.modalRuntime = document.getElementById('modal-runtime');
+                this.modalGenre = document.getElementById('modal-genre');
+                this.modalDirector = document.getElementById('modal-director');
+                this.modalActors = document.getElementById('modal-actors');
+                this.modalImdb = document.getElementById('modal-imdb');
+                this.modalBoxoffice = document.getElementById('modal-boxoffice');
+                this.modalPlot = document.getElementById('modal-plot');
+                
+                this.initEventListeners();
+                this.searchMovies();
+                this.displayFavorites();
+            }
+
+            initEventListeners() {
+                // Search
+                this.searchBtn.addEventListener('click', () => {
+                    this.currentSearch = this.searchInput.value.trim() || 'avengers';
+                    this.currentPage = 1;
+                    this.searchMovies();
+                });
+
+                this.searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.searchBtn.click();
+                    }
+                });
+
+                // Filters
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentType = e.target.dataset.type;
+                        this.currentPage = 1;
+                        this.searchMovies();
+                    });
+                });
+
+                // Pagination
+                this.prevBtn.addEventListener('click', () => {
+                    if (this.currentPage > 1) {
+                        this.currentPage--;
+                        this.searchMovies();
+                    }
+                });
+
+                this.nextBtn.addEventListener('click', () => {
+                    if (this.currentPage < Math.ceil(this.totalResults / 10)) {
+                        this.currentPage++;
+                        this.searchMovies();
+                    }
+                });
+
+                // Modal close
+                document.querySelector('.close-modal').addEventListener('click', () => {
+                    this.modal.style.display = 'none';
+                });
+
+                window.addEventListener('click', (e) => {
+                    if (e.target === this.modal) {
+                        this.modal.style.display = 'none';
+                    }
+                });
+            }
+
+            async searchMovies() {
+                try {
+                    this.showLoading(true);
+                    
+                    let url = `https://www.omdbapi.com/?apikey=${this.apiKey}&s=${encodeURIComponent(this.currentSearch)}&page=${this.currentPage}`;
+                    
+                    if (this.currentType !== 'all') {
+                        url += `&type=${this.currentType}`;
+                    }
+                    
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    
+                    if (data.Response === 'True') {
+                        this.totalResults = parseInt(data.totalResults);
+                        this.displayMovies(data.Search);
+                        this.updatePagination();
+                    } else {
+                        this.showError(data.Error || 'No movies found');
+                        this.moviesContainer.innerHTML = '<div class="no-results">No movies found. Try another search!</div>';
+                    }
+                } catch (error) {
+                    console.error('Error fetching movies:', error);
+                    this.showError('Failed to load movies. Please try again.');
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            async getMovieDetails(imdbID) {
+                try {
+                    const response = await fetch(`https://www.omdbapi.com/?apikey=${this.apiKey}&i=${imdbID}&plot=full`);
+                    const data = await response.json();
+                    
+                    if (data.Response === 'True') {
+                        this.showMovieModal(data);
+                    }
+                } catch (error) {
+                    console.error('Error fetching movie details:', error);
+                }
+            }
+
+            displayMovies(movies) {
+                this.moviesContainer.innerHTML = '';
+                
+                movies.forEach(movie => {
+                    const card = this.createMovieCard(movie);
+                    this.moviesContainer.appendChild(card);
+                });
+            }
+
+            createMovieCard(movie) {
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+                
+                const isFavorite = this.favorites.some(fav => fav.imdbID === movie.imdbID);
+                
+                card.innerHTML = `
+                    <img src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/300x450/1a1a2e/8b5cf6?text=No+Poster'}" 
+                         alt="${movie.Title}" 
+                         class="movie-poster"
+                         onerror="this.src='https://via.placeholder.com/300x450/1a1a2e/8b5cf6?text=No+Poster'">
+                    <button class="favorite-btn ${isFavorite ? 'active' : ''}" data-imdbid="${movie.imdbID}">
+                        ${isFavorite ? '❤️' : '🤍'}
+                    </button>
+                    <div class="movie-info">
+                        <h3 class="movie-title">${movie.Title}</h3>
+                        <p class="movie-year">${movie.Year}</p>
+                        <span class="movie-type">${movie.Type}</span>
+                    </div>
+                `;
+                
+                // Movie details on card click
+                card.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('favorite-btn')) {
+                        this.getMovieDetails(movie.imdbID);
+                    }
+                });
+                
+                // Favorite button
+                const favBtn = card.querySelector('.favorite-btn');
+                favBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.toggleFavorite(movie);
+                    favBtn.classList.toggle('active');
+                    favBtn.textContent = favBtn.classList.contains('active') ? '❤️' : '🤍';
+                    this.displayFavorites();
+                });
+                
+                return card;
+            }
+
+            toggleFavorite(movie) {
+                const index = this.favorites.findIndex(fav => fav.imdbID === movie.imdbID);
+                
+                if (index === -1) {
+                    this.favorites.push(movie);
+                } else {
+                    this.favorites.splice(index, 1);
+                }
+                
+                localStorage.setItem('favorites', JSON.stringify(this.favorites));
+            }
+
+            displayFavorites() {
+                this.favoritesGrid.innerHTML = '';
+                
+                if (this.favorites.length === 0) {
+                    this.favoritesGrid.innerHTML = '<p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center;">No favorites yet. Click the heart on any movie!</p>';
+                    return;
+                }
+                
+                this.favorites.forEach(movie => {
+                    const card = document.createElement('div');
+                    card.className = 'movie-card';
+                    card.style.minWidth = '200px';
+                    
+                    card.innerHTML = `
+                        <img src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/200x300/1a1a2e/8b5cf6?text=No+Poster'}" 
+                             alt="${movie.Title}" 
+                             class="movie-poster"
+                             style="height: 250px;"
+                             onerror="this.src='https://via.placeholder.com/200x300/1a1a2e/8b5cf6?text=No+Poster'">
+                        <div class="movie-info">
+                            <h3 class="movie-title">${movie.Title}</h3>
+                            <p class="movie-year">${movie.Year}</p>
+                        </div>
+                    `;
+                    
+                    card.addEventListener('click', () => {
+                        this.getMovieDetails(movie.imdbID);
+                    });
+                    
+                    this.favoritesGrid.appendChild(card);
+                });
+            }
+
+            showMovieModal(movie) {
+                this.modalPoster.src = movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/300x450/1a1a2e/8b5cf6?text=No+Poster';
+                this.modalTitle.textContent = movie.Title;
+                this.modalYear.textContent = movie.Year;
+                this.modalRated.textContent = movie.Rated || 'N/A';
+                this.modalRuntime.textContent = movie.Runtime || 'N/A';
+                this.modalGenre.textContent = movie.Genre || 'N/A';
+                this.modalDirector.textContent = movie.Director || 'N/A';
+                this.modalActors.textContent = movie.Actors || 'N/A';
+                this.modalImdb.textContent = movie.imdbRating || 'N/A';
+                this.modalBoxoffice.textContent = movie.BoxOffice || 'N/A';
+                this.modalPlot.textContent = movie.Plot || 'No plot available.';
+                
+                this.modal.style.display = 'block';
+            }
+
+            updatePagination() {
+                const totalPages = Math.ceil(this.totalResults / 10);
+                this.pageInfo.textContent = `Page ${this.currentPage} of ${totalPages}`;
+                
+                this.prevBtn.disabled = this.currentPage === 1;
+                this.nextBtn.disabled = this.currentPage === totalPages;
+            }
+
+            showLoading(show) {
+                this.loadingSpinner.style.display = show ? 'block' : 'none';
+                this.moviesContainer.style.opacity = show ? '0.5' : '1';
+            }
+
+            showError(message) {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message';
+                errorDiv.textContent = message;
+                
+                const existingError = document.querySelector('.error-message');
+                if (existingError) {
+                    existingError.remove();
+                }
+                
+                this.moviesContainer.parentNode.insertBefore(errorDiv, this.moviesContainer);
+                
+                setTimeout(() => {
+                    if (errorDiv.parentNode) {
+                        errorDiv.remove();
+                    }
+                }, 3000);
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            new MovieExplorer();
+        });
+    </script>
+</body>
+</html>
